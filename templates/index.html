@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>线性代数可视化实验室</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script src="https://cdn.plot.ly/plotly-2.24.1.min.js"></script>
+</head>
+<body class="bg-dark text-light">
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-black border-bottom border-secondary">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="#">LinAlg<span class="text-primary">Viz</span></a>
+    </div>
+</nav>
+
+<div class="container mt-4">
+    <ul class="nav nav-pills mb-4" id="pills-tab" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="pills-vec-tab" data-bs-toggle="pill" data-bs-target="#pills-vec" type="button">1. 向量计算与相关性</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="pills-space-tab" data-bs-toggle="pill" data-bs-target="#pills-space" type="button">2. 矩阵与空间变换</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="pills-mult-tab" data-bs-toggle="pill" data-bs-target="#pills-mult" type="button">3. 矩阵乘法几何意义</button>
+        </li>
+    </ul>
+
+    <div class="tab-content" id="pills-tabContent">
+
+        <div class="tab-pane fade show active" id="pills-vec">
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="card bg-secondary text-light mb-3">
+                        <div class="card-body">
+                            <h5>输入向量 (JSON格式)</h5>
+                            <p class="text-muted small">示例: [[1,0,0], [0,1,0]] 或 [[1,2], [3,4]]</p>
+                            <textarea id="vectorInput" class="form-control bg-dark text-white font-monospace" rows="4">[[1, 2, 1], [2, 0, 3], [0, 1, -1]]</textarea>
+                            <div class="mt-3 d-grid gap-2">
+    <button class="btn btn-primary" onclick="visualizeVectors()">可视化 & 计算</button>
+    <button class="btn btn-outline-info" onclick="checkIndependence()">检查线性相关性</button>
+</div>
+
+<div id="calculationResult" class="mt-3 alert alert-secondary d-none" style="border-left: 5px solid #00ffff;">
+    <h6 class="alert-heading text-info">计算结果 (向量和 Sum):</h6>
+    <div id="calcValue" class="font-monospace fw-bold fs-5 text-white"></div>
+</div>
+<div id="independenceResult" class="mt-3 alert alert-dark d-none"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-8">
+                    <div id="vectorPlot" class="viz-container"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="pills-space">
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="card bg-secondary text-light">
+                        <div class="card-body">
+                            <h5>矩阵变换 (2D)</h5>
+                            <div class="input-group mb-2">
+                                <span class="input-group-text">i-hat (基向量 i)</span>
+                                <input type="number" id="m1_00" class="form-control" value="2" placeholder="x">
+                                <input type="number" id="m1_10" class="form-control" value="1" placeholder="y">
+                            </div>
+                            <div class="input-group mb-2">
+                                <span class="input-group-text">j-hat (基向量 j)</span>
+                                <input type="number" id="m1_01" class="form-control" value="-1" placeholder="x">
+                                <input type="number" id="m1_11" class="form-control" value="1" placeholder="y">
+                            </div>
+                            <hr>
+                            <h5>测试向量</h5>
+                            <div class="input-group mb-3">
+                                <span class="input-group-text">v</span>
+                                <input type="number" id="test_v_x" class="form-control" value="1">
+                                <input type="number" id="test_v_y" class="form-control" value="1">
+                            </div>
+                            <button class="btn btn-success w-100 mb-2" onclick="runTransformation()">播放变换动画</button>
+                            <button class="btn btn-outline-light w-100" onclick="resetCanvas('canvasSpace')">重置网格</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-8">
+                    <canvas id="canvasSpace" width="800" height="600" class="border border-secondary rounded bg-black"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="pills-mult">
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="card bg-secondary text-light">
+                        <div class="card-body">
+                            <h5>矩阵乘法 C = A × B</h5>
+                            <p class="small">几何意义：先应用变换 B，再应用变换 A</p>
+
+                            <h6>矩阵 B (先) - 旋转90度</h6>
+                            <div class="row g-1 mb-2">
+                                <div class="col"><input type="number" id="mb_00" class="form-control form-control-sm" value="0"></div>
+                                <div class="col"><input type="number" id="mb_01" class="form-control form-control-sm" value="-1"></div>
+                            </div>
+                            <div class="row g-1 mb-3">
+                                <div class="col"><input type="number" id="mb_10" class="form-control form-control-sm" value="1"></div>
+                                <div class="col"><input type="number" id="mb_11" class="form-control form-control-sm" value="0"></div>
+                            </div>
+
+                            <h6>矩阵 A (后) - 剪切</h6>
+                            <div class="row g-1 mb-2">
+                                <div class="col"><input type="number" id="ma_00" class="form-control form-control-sm" value="1"></div>
+                                <div class="col"><input type="number" id="ma_01" class="form-control form-control-sm" value="1"></div>
+                            </div>
+                            <div class="row g-1 mb-3">
+                                <div class="col"><input type="number" id="ma_10" class="form-control form-control-sm" value="0"></div>
+                                <div class="col"><input type="number" id="ma_11" class="form-control form-control-sm" value="1"></div>
+                            </div>
+
+                            <button class="btn btn-warning w-100" onclick="runMatrixMult()">演示乘法过程</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-8">
+                    <canvas id="canvasMult" width="800" height="600" class="border border-secondary rounded bg-black"></canvas>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/static/js/vector_viz.js"></script>
+<script src="/static/js/main.js"></script>
+</body>
+</html>
